@@ -1,5 +1,12 @@
 
-import {BadRequestException,HttpException,HttpStatus,Injectable,NotFoundException,} from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 
@@ -23,15 +30,10 @@ export class UsersService {
     });
 
     if (existingEmail) {
-      throw new HttpException('Duplicate email', HttpStatus.FORBIDDEN);
-    }
-
-    const existingUsername = await this.studentModel.findOne({
-      username: createUserDto.username,
-    });
-
-    if (existingUsername) {
-      throw new BadRequestException('Username already exists');
+      throw new HttpException(
+        'Email already exists',
+        HttpStatus.CONFLICT,
+      );
     }
 
     const salt = await bcrypt.genSalt(10);
@@ -43,14 +45,12 @@ export class UsersService {
     const student = new this.studentModel({
       ...createUserDto,
       password: hashedPassword,
-      profilePicture:
-        createUserDto.profilePicture || 'default-profile.png',
     });
 
     await student.save();
 
-    // Password return nagarne
     const { password, ...result } = student.toObject();
+
     return result;
   }
 
