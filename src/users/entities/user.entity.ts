@@ -19,8 +19,6 @@ export class User {
   @Prop({ required: true, trim: true })
   phoneNumber!: string;
 
-  @Prop({ default: 'default-profile.png' })
-  profilePicture!: string;
 
   @Prop({ default: 'user' })
   role!: string;
